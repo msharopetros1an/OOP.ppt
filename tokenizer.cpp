@@ -16,6 +16,7 @@ std::vector<Token> tokenize(const std::string& input) {
         else if (word == "fetch") tokens.push_back({ TokenType::FETCH, "" });
         else if (word == "sw") tokens.push_back({ TokenType::SWITCH, "" });
         else if (word == "reorder") tokens.push_back({ TokenType::REORDER, "" });
+        else if (word == "draw") tokens.push_back({ TokenType::DRAW, "" });
 
         else if (word == "add.txt") tokens.push_back({ TokenType::ADD_TEXT, "" });
         else if (word == "del.txt") tokens.push_back({ TokenType::DEL_TEXT, "" });
