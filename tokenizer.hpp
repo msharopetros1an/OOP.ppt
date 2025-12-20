@@ -12,6 +12,8 @@ enum class TokenType {
     FETCH,
     SWITCH,
     REORDER,
+    
+    DRAW,              // <-- ADD THIS LINE
 
     ADD_TEXT,
     DEL_TEXT,
