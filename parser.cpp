@@ -66,6 +66,12 @@ Command parse(const std::vector<Token>& tokens) {
         else
             throw std::runtime_error("Syntax error: add.txt requires text argument (use quotes if needed)");
         break;
+    case TokenType::DRAW:
+        cmd.name = "draw";
+        if (tokens.size() > 1 && tokens[1].type == TokenType::ARG) {
+            cmd.args.push_back(tokens[1].value); // Optional slide index
+        }
+        break;
     case TokenType::DEL_TEXT:
         cmd.name = "delete_text";
         break;
