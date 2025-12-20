@@ -2,8 +2,136 @@
 #include "presentation.hpp"
 #include <iostream>
 #include <algorithm>   
-#include <cstdlib>     
+#include <cstdlib>
+#include <string>
 
+// Helper function to pad string to specific length
+std::string padRight(const std::string& str, size_t length) {
+    if (str.length() >= length) {
+        return str.substr(0, length);
+    }
+    return str + std::string(length - str.length(), ' ');
+}
+
+// Draw function - creates visual representation of slide
+void draw_slide(const Slide& slide, int slideIndex, bool isCurrent) {
+    std::cout << "\n";
+    std::cout << "+--------------------------------------------------------+\n";
+
+    // Slide header
+    std::string header = "  Slide " + std::to_string(slideIndex);
+    if (isCurrent) {
+        header += " [CURRENT]";
+    }
+    std::cout << "|" << padRight(header, 56) << "|\n";
+    std::cout << "+========================================================+\n";
+    std::cout << "|                                                        |\n";
+
+    // Title - centered and bold
+    std::string title = slide.title;
+    if (title.length() > 50) {
+        title = title.substr(0, 47) + "...";
+    }
+    std::string titleLine = "  " + title;
+    std::cout << "|" << padRight(titleLine, 56) << "|\n";
+    std::cout << "|                                                        |\n";
+    std::cout << "+--------------------------------------------------------+\n";
+
+    // Content area
+    bool hasContent = false;
+
+    // Text blocks
+    if (!slide.textBlocks.empty()) {
+        hasContent = true;
+        std::cout << "|  TEXT CONTENT:                                         |\n";
+        for (size_t i = 0; i < slide.textBlocks.size(); ++i) {
+            std::string text = slide.textBlocks[i];
+            if (text.length() > 48) {
+                text = text.substr(0, 45) + "...";
+            }
+            std::string textLine = "    * " + text;
+            std::cout << "|" << padRight(textLine, 56) << "|\n";
+        }
+        std::cout << "|                                                        |\n";
+    }
+
+    // Shapes
+    if (!slide.shapes.empty()) {
+        hasContent = true;
+        std::cout << "|  SHAPES:                                               |\n";
+        for (size_t i = 0; i < slide.shapes.size(); ++i) {
+            std::string shape = slide.shapes[i];
+
+            if (shape == "rectangle" || shape == "rect") {
+                std::cout << "|    +-------------+                                     |\n";
+                std::cout << "|    |  Rectangle  |                                     |\n";
+                std::cout << "|    +-------------+                                     |\n";
+            }
+            else if (shape == "ellipse" || shape == "circle") {
+                std::cout << "|       .-------.                                        |\n";
+                std::cout << "|      /  Circle \\                                       |\n";
+                std::cout << "|      '-------'                                         |\n";
+            }
+            else if (shape == "triangle") {
+                std::cout << "|          /\\                                            |\n";
+                std::cout << "|         /  \\                                           |\n";
+                std::cout << "|        /____\\                                          |\n";
+            }
+            else if (shape == "line") {
+                std::cout << "|    ________________________________                    |\n";
+            }
+            else {
+                std::string shapeLine = "    [Shape: " + shape + "]";
+                std::cout << "|" << padRight(shapeLine, 56) << "|\n";
+            }
+        }
+        std::cout << "|                                                        |\n";
+    }
+
+    // Images
+    if (!slide.images.empty()) {
+        hasContent = true;
+        std::cout << "|  IMAGES:                                               |\n";
+        for (size_t i = 0; i < slide.images.size(); ++i) {
+            std::string img = slide.images[i];
+            // Extract filename from path
+            size_t lastSlash = img.find_last_of("/\\");
+            if (lastSlash != std::string::npos) {
+                img = img.substr(lastSlash + 1);
+            }
+            if (img.length() > 40) {
+                img = "..." + img.substr(img.length() - 37);
+            }
+            std::string imgLine = "    [IMAGE] " + img;
+            std::cout << "|" << padRight(imgLine, 56) << "|\n";
+        }
+        std::cout << "|                                                        |\n";
+    }
+
+    // If no content
+    if (!hasContent) {
+        std::cout << "|                                                        |\n";
+        std::cout << "|              (Empty slide - add content)               |\n";
+        std::cout << "|                                                        |\n";
+    }
+
+    // Footer with effects
+    std::cout << "+--------------------------------------------------------+\n";
+
+    if (slide.transition != "none" || slide.animation != "none") {
+        if (slide.transition != "none") {
+            std::string transLine = "  Transition: " + slide.transition;
+            std::cout << "|" << padRight(transLine, 56) << "|\n";
+        }
+        if (slide.animation != "none") {
+            std::string animLine = "  Animation: " + slide.animation;
+            std::cout << "|" << padRight(animLine, 56) << "|\n";
+        }
+        std::cout << "+--------------------------------------------------------+\n";
+    }
+
+    std::cout << "\n";
+}
 
 void execute(const Command& cmd, Presentation& state) {
     if (cmd.name == "add_slide_front") {
@@ -141,22 +269,91 @@ void execute(const Command& cmd, Presentation& state) {
 
     // fetch_state
     if (cmd.name == "fetch_state") {
-        std::cout << "=== Presentation State ===\n";
+        std::cout << "\n------------------------------------------\n";
+        std::cout << "|       Presentation State                |\n";
+        std::cout << "------------------------------------------\n\n";
+
+        std::cout << "Name: " << state.name << "\n";
         std::cout << "Slides: " << state.slides.size() << "\n";
+        std::cout << "Current Slide: "
+            << (state.currentSlide >= 0 ? std::to_string(state.currentSlide) : "None")
+            << "\n";
+        std::cout << "Default Font: " << state.font << "\n\n";
+
         for (size_t i = 0; i < state.slides.size(); ++i) {
-            auto& sl = state.slides[i];
-            std::cout << "Slide " << i;
-            if ((int)i == state.currentSlide) std::cout << " [current]";
-            std::cout << ": " << sl.title << " (bg: " << sl.backgroundColor << ")\n";
-            for (auto& t : sl.textBlocks) std::cout << "  Text: " << t << "\n";
-            for (auto& im : sl.images) std::cout << "  Image: " << im << "\n";
-            for (auto& sh : sl.shapes) std::cout << "  Shape: " << sh << "\n";
-            if (sl.transition != "none") std::cout << "  Transition: " << sl.transition << "\n";
-            if (sl.animation != "none") std::cout << "  Animation: " << sl.animation << "\n";
+            const Slide& sl = state.slides[i];
+
+            std::cout << "-- Slide " << i;
+            if ((int)i == state.currentSlide) std::cout << " [CURRENT]";
+            std::cout << " -------------------\n";
+
+            std::cout << "| Title: " << sl.title << "\n";
+            std::cout << "| Background: " << sl.backgroundColor << "\n";
+
+            if (!sl.textBlocks.empty()) {
+                std::cout << "| Text Blocks:\n";
+                for (size_t j = 0; j < sl.textBlocks.size(); ++j) {
+                    std::cout << "|   [" << j << "] " << sl.textBlocks[j] << "\n";
+                }
+            }
+
+            if (!sl.shapes.empty()) {
+                std::cout << "| Shapes:\n";
+                for (size_t j = 0; j < sl.shapes.size(); ++j) {
+                    std::cout << "|   [" << j << "] " << sl.shapes[j] << "\n";
+                }
+            }
+
+            if (!sl.images.empty()) {
+                std::cout << "| Images:\n";
+                for (size_t j = 0; j < sl.images.size(); ++j) {
+                    std::cout << "|   [" << j << "] " << sl.images[j] << "\n";
+                }
+            }
+
+            if (sl.transition != "none") {
+                std::cout << "| Transition: " << sl.transition << "\n";
+            }
+            if (sl.animation != "none") {
+                std::cout << "| Animation: " << sl.animation << "\n";
+            }
+
+            std::cout << "-------------------------------------------\n\n";
         }
-        std::cout << "Default font: " << state.font << "\n";
+        return;
+    }
+
+    // DRAW COMMAND - Visual representation
+    if (cmd.name == "draw") {
+        if (state.slides.empty()) {
+            std::cout << "\n+--------------------------------------------------------+\n";
+            std::cout << "|  No slides to display. Add slides first!              |\n";
+            std::cout << "+--------------------------------------------------------+\n";
+            return;
+        }
+
+        if (!cmd.args.empty()) {
+            // Draw specific slide
+            int idx = std::atoi(cmd.args[0].c_str());
+            if (idx >= 0 && idx < (int)state.slides.size()) {
+                draw_slide(state.slides[idx], idx, idx == state.currentSlide);
+            }
+            else {
+                std::cout << "Invalid slide index: " << idx << "\n";
+            }
+        }
+        else {
+            // Draw current slide
+            if (state.currentSlide >= 0 && state.currentSlide < (int)state.slides.size()) {
+                draw_slide(state.slides[state.currentSlide], state.currentSlide, true);
+            }
+            else {
+                std::cout << "No slide selected. Use 'sw <index>' to select a slide.\n";
+            }
+        }
         return;
     }
 
     std::cout << "Unknown command (executor): " << cmd.name << "\n";
 }
+
