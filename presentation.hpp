@@ -22,4 +22,9 @@ struct Presentation {
     std::string name = "Untitled";
 };
 
+// ONLY ADDED (optional enhancement structures for future):
+struct Point { float x, y; };
+struct Rect { float left, top, width, height; };
+struct Color { unsigned char r, g, b, a; };
+
 #endif
